@@ -1,0 +1,21 @@
+{% block content %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Roboto&family=Fira+Sans&display=swap">
+<div class="container mt-4">
+  <h2 class="text-center" style="font-family: 'Cal Sans' , sans-serif;
+                        font-size: 1.6rem;">Send a Trade Request</h2>
+  <div class="row mt-4">
+    {% for user in users %}
+      <div class="col-md-4">
+        <div class="card mb-3">
+          <div class="card-body text-center">
+            <h5>{{ user.username }}</h5>
+            <a href="{% url 'trade.send' user.id %}" class="btn btn-primary">Trade</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center">No users available to trade with.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

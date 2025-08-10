@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home | PokeTrade{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{% static 'img/pokemon_background.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.banner {
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    padding: 20px 10px;
+    overflow: hidden;
+    flex-direction: row;
+}
+
+.banner-logo {
+    text-align: center;
+    flex: 0 0 auto;
+    max-width: 570px;
+    width: 100%;
+    order: 2;
+}
+
+.banner-logo img {
+    max-width: 100%;
+    height: auto;
+}
+
+.banner-left {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 0 auto;
+    order: 1;
+}
+
+.banner-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 0 auto;
+    order: 3;
+}
+
+.pokemon-icon {
+    max-width: 130px;
+    height: auto;
+    margin: 0 5px;
+}
+
+.wrapper {
+    display: flex;
+    overflow-x: hidden;
+    padding: 1rem;
+    white-space: nowrap;
+}
+
+.items-container {
+    display: flex;
+    gap: 5px;
+    animation: scroll 140s linear infinite;
+}
+
+.item {
+    flex: 0 0 auto;
+    width: 180px;
+    height: 270px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.item:hover {
+    transform: scale(1.05);
+}
+
+@keyframes scroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+@media (max-width: 1100px) {
+    .pikachu,
+    .vaporean {
+        display: none !important;
+    }
+}
+
+@media (max-width: 830px) {
+    .banner-left,
+    .banner-right {
+        display: none;
+    }
+
+    .item {
+    margin-top: 50px;
+    flex: 0 0 auto;
+    width: 230px;
+    height: 330px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+}
+</style>
+
+<div class="home-body">
+    <div class="banner">
+        <div class="banner-logo">
+            <a href="https://fontmeme.com/pokemon-font/">
+                <img src="https://fontmeme.com/permalink/250402/6593a9c0c2f62d12fd1acfebf25040f5.png" 
+                     alt="pokemon-font" border="0">
+            </a>
+        </div>
+        
+        <div class="banner-left">
+            <img src="{% static 'img/pikachu.png' %}" alt="pikachu" class="pokemon-icon pikachu">
+            <img src="{% static 'img/chansey.png' %}" alt="chansey" class="pokemon-icon chansey">
+        </div>
+        
+        <div class="banner-right">
+            <img src="{% static 'img/jigglypuff.png' %}" alt="jigglypuff" class="pokemon-icon">
+            <img src="{% static 'img/vaporeon.png' %}" alt="vaporean" class="pokemon-icon vaporean">
+        </div>
+    </div>
+
+    <div class="p-3">
+        <div class="container">
+            <div class="row mt-3">
+                <div class="col mx-auto text-center mb-3">
+                    <div class="wrapper">
+                        <div class="items-container">
+                            {% for card in pokemon_data %}
+                                <div class="item" style="background-image: url('{{ card.image }}');"></div>
+                            {% endfor %}
+                            {% for card in pokemon_data %}
+                                <div class="item" style="background-image: url('{{ card.image }}');"></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+<h2>Sell a Pokémon</h2>
+{% if cards %}
+    <ul>
+    {% for card in cards %}
+        <li style="margin-bottom: 20px;">
+            <img src="{{ card.image }}" alt="{{ card.name }}">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="pokemon_id" value="{{ card.id }}">
+                <input type="hidden" name="pokemon_name" value="{{ card.name }}">
+                <input type="hidden" name="image" value="{{ card.image }}">
+                <label>Price (PokéCoins): <input type="number" name="price" min="1" required></label>
+                <button type="submit">Sell {{ card.name }}</button>
+            </form>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>You have no Pokémon to sell.</p>
+{% endif %}

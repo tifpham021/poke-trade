@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | PokeTrade{% endblock %}
+
+{% block body_class %}signup-bg{% endblock %}
+{% load static %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Oswald&family=Quicksand&family=Heebo&display=swap" rel="stylesheet">
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        height: 100%;
+    }
+
+     body {
+        background-image: url("{% static 'img/pokemon_background.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+
+    .login-form-overlay {
+        position: absolute;
+        top: 12%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 400px; /* Fixed width instead of percentage */
+        font-size: 15px;
+        max-width: 85%; /* For mobile responsiveness */
+        margin-right: 15px;
+    }
+
+    .dot {
+        height: 20px;
+        width: 20px;
+        background-color: #ffd547;
+        border-radius: 50%;
+        display: inline-block;
+        margin-top: -10px;
+
+    }
+
+    .bottom-container {
+        margin-top: 45px;
+    }
+
+
+    .ability {
+        background-color: #bf0606;
+        width: auto; /* Let content determine width */
+        padding: 3px 10px;
+        display: inline-block;
+        border-radius: 15px;
+        margin-right: 10px;
+        white-space: nowrap; /* Prevent text wrapping */
+    }
+
+    .col-md-6 {
+        position: relative;
+        min-width: 500px;
+        max-width: 500px; /* Fixed width */
+    }
+
+     .top-part {
+        margin: 10px;
+    }
+
+     .bottom-part {
+         display: inline-block;
+     }
+
+     .dot-text-container {
+         margin-left: 20px;
+     }
+
+     .quick-login {
+         font-family: 'Oswald', sans-serif;
+         font-size: 21px;
+         color: #000000;
+         font-weight: bold;
+         margin-left: 15px;
+     }
+
+     .damage-value {
+         font-family: 'Oswald', sans-serif;
+         font-size: 21px;
+         color: #000000;
+         font-weight: bold;
+         margin-left: 135px;
+     }
+
+</style>
+
+
+<div class="container mt-5">
+    <div class="row justify-content-center everything">
+        <div class="col-md-6 col-sm-10 col-12">
+            <div class="text-center mb-4">
+                <img src="https://fontmeme.com/permalink/250402/f47149307d6d0f8f4dd68f9034054bdf.png"
+                     alt="pokemon-font" border="0"
+                     class="img-fluid mx-auto d-block"
+                     style="max-width: 100%; height: auto; margin: 0;">
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                {% if template_data.error %}
+                <div class="error-popup alert alert-danger" role="alert">
+                  {{ template_data.error }}
+                </div>
+                {% endif %}
+                <div class="login-card-wrapper position-relative">
+                    <img src="{% static 'img/card.jpg' %}" class="img-fluid w-100">
+                    <div class="login-form-overlay">
+                        <p style="margin-left: 8px;">
+                            <label for="username" style="font-family: 'Oswald', sans-serif; font-size: 1rem; color: #000000; font-weight: bold;">USERNAME</label>
+                            <input style="width: 390px;" id="username" type="text"
+                                   name="username" required
+                                   autocomplete="username"
+                                   class="form-control">
+                        </p>
+                        <p style="margin-left: 8px;">
+                            <label for="password"
+                                   style="font-family: 'Oswald', sans-serif;
+                                    font-size: 1rem; color: #000000;
+                                     font-weight: bold;">PASSWORD</label>
+                            <input style="width: 390px;" id="password" type="password"
+                                   name="password" required
+                                   autocomplete="current-password"
+                                   class="form-control">
+                        </p>
+                        <div class="text-end forgot mt-1 mb-0">
+                            <a href="{% url 'password_reset' %}" style="font-family: 'Oswald', san-serif;
+                            font-size: 13px; color: #3434f3; margin-right: 8px;"><i>FORGOT PASSWORD?</i></a>
+                        </div>
+                        <div class="d-grid justify-content-center">
+                            <button type="submit" class="btn signup-btn"
+                                    style="font-family: 'Oswald', sans-serif;
+                    font-size: 1rem;
+                    color: #ffffff;
+                    background-color: #bf0606;
+                    font-weight: bold;
+                    margin-top:-5px;
+                    margin-bottom: 25px;">LOGIN</button>
+                        </div>
+                        <div class="bottom-container">
+                            <div class="top-part">
+                                <span class="ability" style="font-family: 'Oswald', sans-serif;
+                                    font-size: 18px; color: white;
+                                    font-weight: bold; border-radius: 15px;">ABILITY</span>
+                                <span class= "quick-login" style="font-family: 'Oswald', sans-serif;
+                                            font-size: 21px; font-weight: bold; color: #bf0606;">
+                                    QUICK LOGIN</span>
+                            </div>
+                            <p class="ability-text" style="font-family: 'Quicksand', san-serif;
+                                font-size: 15px; margin-top: 5px;">If you enter your password correctly on the first try,
+                             log in instantly. If not, you may reset your password.
+                            </p>
+                            <div class="bottom-part" style="margin-top: 10px;">
+                                <div class="dot-text-container">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="strong" style="font-family: 'Oswald', sans-serif;
+                                            font-size: 21px;
+                                            color: #000000;
+                                            font-weight: bold;
+                                            margin-left: 10px;">STRONG PASSWORD</span>
+                                <span class="strong damage-value" style="font-family: 'Oswald', sans-serif;
+                                            font-size: 21px;
+                                            color: #000000;
+                                            font-weight: bold;
+                                            margin-left: 20px;">50</span>
+                                </div>
+                            </div>
+                            <p class="strong-text" style="font-family: 'Quicksand', san-serif;
+                    font-size: 15px; margin-left: 20px; margin-right: 20px;">Deals 30 damage. Gains +10 resistance if the password
+                                 includes a symbol.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <p class="text-center sign-up" style=" position: absolute; font-family: 'Heebo', sans-serif;
+                font-size: 15px; margin-top: -45px; margin-left: 130px;">
+                Don't have an account? <a href="{% url 'accounts.signup' %}">Sign Up</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

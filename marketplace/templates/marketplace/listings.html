@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Marketplace | PokeTrade{% endblock %}
+
+{% block content %}
+    <style>
+
+    .marketplace {
+        margin: 10px;
+    }
+
+    .card-deck-5 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  .card-wrapper {
+    flex: 0 0 19%;
+    max-width: 19%;
+  }
+
+  .card {
+    height: 80%;
+  }
+
+  .card img {
+    height: auto;
+    max-height: 370px;
+    object-fit: contain;
+}
+
+  @media (max-width: 1200px) {
+    .card-wrapper {
+        flex: 0 0 20%;
+        max-width: 20%;
+    }
+}
+
+@media (max-width: 992px) {
+    .card-wrapper {
+        flex: 0 0 45%;
+        max-width: 45%;
+    }
+}
+
+@media (max-width: 768px) {
+    .card-wrapper {
+        flex: 0 0 45%;
+        max-width: 45%;
+    }
+}
+    </style>
+<h2 class="marketplace d-grid justify-content-center" style="font-family: 'PT Sans', sans-serif; font-size: 3rem; color: #2c3e50; font-weight: bold; margin: 30px;">
+            Marketplace Listings
+            </h2>
+
+<!-- Marketplace Listings -->
+{% if listings %}
+    <div class="card-deck-5">
+        {% for item in listings %}
+            <div class="card-wrapper">
+                <div class="card h-100 text-center">
+                    <img src="{{ item.image }}" class="card-img-top" alt="{{ item.pokemon_name }}">
+                    <div class="card-body">
+                        <h5 class="card-title" style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #2c3e50; font-weight: bold; text-transform: uppercase;">
+                            {{ item.pokemon_name }}
+                        </h5>
+                        <p class="card-text" style="margin-top: 10px; font-size: 15px"> <b>Price:</b> {{ item.price }} PokéCoins</p>
+                        <p class="card-text" style="font-size: 15px"><b>Seller: </b>{{ item.user.username }}</p>
+                        {% if request.user == item.user %}
+                            <form method="POST" action="{% url 'marketplace.unlist' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Unlist</button>
+                            </form>
+                        {% else %}
+                            <form method="POST" action="{% url 'marketplace.buy' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">Buy</button>
+                            </form>
+                        {% endif %}
+
+
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No listings available at the moment.</p>
+{% endif %}
+{% endblock %}

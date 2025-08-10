@@ -1,0 +1,714 @@
+{% extends 'base.html' %}
+{% block title %}Send Trade | PokeTrade{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans&family=Anton&display=swap">
+
+<style>
+.carousel-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden; /* Keeps carousel from showing overflow */
+  width: 100%; /* Full width */
+  height: 470px; /* Fixed height for consistent positioning */
+  margin: 0;
+}
+
+.carousel {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* Improved smooth easing */
+}
+
+.carousel-card {
+  text-align: center;
+  opacity: 0.5;
+  transform: scale(0.8);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* Matching easing for cards */
+  width: 250px; /* Fixed width for consistent positioning */
+  margin: 0 15px;
+  flex-shrink: 0;
+}
+
+.carousel-card img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.carousel-card.active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 10; /* Ensure active card is on top */
+}
+
+.carousel-card.selected {
+  /* Style for selected cards */
+  box-shadow: 0 0 20px 5px #2363dc;
+}
+
+.carousel-card.active p {
+  color: #2363dc;
+  font-weight: bold;
+}
+
+.select-button {
+  background-color: #2363dc;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 15px;
+  font-family: 'PT Sans', sans-serif;
+  font-weight: bold;
+  font-size: 1.2rem;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
+
+.select-button:hover {
+  background-color: #194ead;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.select-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+}
+
+/* Style for selected button */
+.select-button.selected {
+  background-color: #4CAF50;
+}
+
+.carousel-btn {
+  background-color: transparent;
+  border: none;
+  font-size: 3rem; /* Bigger arrows */
+  cursor: pointer;
+  color: #333;
+  z-index: 20; /* Higher than cards to ensure clickability */
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.carousel-btn.left {
+  left: 10px;
+}
+
+.carousel-btn.right {
+  right: 10px;
+}
+
+.trade-btn {
+  margin-top: -80px;
+  transition: all 0.3s ease;
+}
+
+.trade-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bottom-carousel {
+    margin-top: -25px;
+}
+
+/* Modal styles */
+.trade-modal {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.7);
+}
+
+.modal-content {
+  background-color: #f8f9fa;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 80%;
+  max-width: 600px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.modal-body {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+
+.modal-pokemon {
+  text-align: center;
+  width: 45%;
+}
+
+.modal-pokemon img {
+  max-width: 100%;
+  height: auto;
+  max-height: 250px;
+}
+
+.trade-direction {
+  font-size: 2rem;
+  align-self: center;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px; /* Changed from negative margin */
+  padding: 15px 0;
+  z-index: 150; /* Ensure buttons are clickable */
+}
+
+.cancel {
+    margin-left: 30px;
+    cursor: pointer;
+    position: relative;
+    z-index: 200; /* Higher z-index */
+}
+.confirm {
+    margin-left: 80px;
+    cursor: pointer;
+    position: relative;
+    z-index: 200; /* Higher z-index */
+}
+
+/* Selection indicator */
+.selection-indicator {
+  color: #4CAF50;
+  font-weight: bold;
+  margin-top: 0px;
+  height: 20px;
+  font-size: 1.2rem;
+  font-family: 'PT Sans', sans-serif;
+}
+
+@media (max-width: 768px) {
+  .modal-body {
+    flex-direction: column;
+  }
+
+  .modal-pokemon {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .trade-direction {
+    transform: rotate(90deg);
+    margin: 10px 0;
+  }
+}
+</style>
+
+<script>
+// Define the indexes for each carousel
+let indexes = {
+  sender: 0,
+  receiver: 0
+};
+
+// Cache DOM elements and card data for performance
+let carouselElements = {};
+let cardsData = {
+  sender: [],
+  receiver: []
+};
+
+// Flag to prevent rapid clicks during animation
+let isAnimating = {
+  sender: false,
+  receiver: false
+};
+
+// Track selected Pokemon for validation
+let selectedPokemon = {
+  sender: null,
+  receiver: null
+};
+
+// Track whether each carousel has a selection
+let hasSelection = {
+  sender: false,
+  receiver: false
+};
+
+// Store original indexes for resetting
+let originalIndexes = {
+  sender: null,
+  receiver: null
+};
+
+/**
+ * Initialize the carousel with virtual clones for infinite scrolling
+ */
+function initCarousel(type) {
+  const carousel = document.getElementById(`${type}-carousel`);
+  const originalCards = Array.from(carousel.querySelectorAll('.carousel-card'));
+
+  // Store reference to the carousel
+  carouselElements[type] = {
+    container: carousel.parentElement,
+    carousel: carousel,
+    cardWidth: 280 // Width of card + margins
+  };
+
+  // Store the card data
+  cardsData[type] = originalCards.map(card => {
+    return {
+      id: card.querySelector('img').getAttribute('data-id'),
+      name: card.querySelector('p').textContent,
+      image: card.querySelector('img').src
+    };
+  });
+
+  // Set initial active card
+  renderCarousel(type);
+}
+
+/**
+ * Explicitly select a Pokemon from the carousel
+ */
+function selectPokemon(type, index) {
+  // Prevent default button behavior
+  event.preventDefault();
+
+  // Set the selection flag for this carousel
+  hasSelection[type] = true;
+
+  // Store the current index for potential cancellation reset
+  originalIndexes[type] = index;
+
+  // Update the hidden input with the selected card's ID
+  const activeCardId = cardsData[type][index].id;
+  document.getElementById(`selected_${type}_pokemon`).value = activeCardId;
+
+  // Store the selected Pokemon data for validation and confirmation
+  selectedPokemon[type] = {
+    id: activeCardId,
+    name: cardsData[type][index].name,
+    image: cardsData[type][index].image
+  };
+
+  // Update button text to show selected
+  const activeCard = document.querySelector(`#${type}-carousel .carousel-card.active`);
+  if (activeCard) {
+    const button = activeCard.querySelector('.select-button');
+    if (button) {
+      button.textContent = "✓ Selected";
+      button.classList.add('selected');
+    }
+
+    // Add selected class to the card
+    activeCard.classList.add('selected');
+  }
+
+  // Show selection indicator
+  document.getElementById(`${type}-selection-indicator`).textContent = `${cardsData[type][index].name} selected`;
+
+  // Check if both Pokemon are selected to enable the trade button
+  validateTradeSelection();
+
+  // Update the confirmation modal
+  updateTradeConfirmation();
+
+  // Return false to prevent form submission
+  return false;
+}
+
+/**
+ * Unselect a Pokemon from the carousel
+ */
+function unselectPokemon(type) {
+  // Clear selection flag
+  hasSelection[type] = false;
+
+  // Clear selected Pokemon data
+  selectedPokemon[type] = null;
+
+  // Clear the hidden input
+  document.getElementById(`selected_${type}_pokemon`).value = '';
+
+  // Clear selection indicator
+  document.getElementById(`${type}-selection-indicator`).textContent = '';
+
+  // Re-render the carousel to update visuals
+  renderCarousel(type);
+
+  // Update trade button state
+  validateTradeSelection();
+}
+
+/**
+ * Renders the carousel with the correct cards
+ */
+function renderCarousel(type) {
+  const { carousel, container, cardWidth } = carouselElements[type];
+  const totalCards = cardsData[type].length;
+  const activeIndex = indexes[type];
+
+  // Clear the carousel before rebuilding
+  carousel.innerHTML = '';
+
+  // Calculate how many cards to show on each side of the active card
+  const containerWidth = container.offsetWidth;
+  const visibleCards = Math.ceil(containerWidth / cardWidth) + 1;
+  const cardsOnEachSide = Math.floor(visibleCards / 2);
+
+  // Generate cards to show (including buffer for infinite scrolling)
+  for (let i = -cardsOnEachSide; i <= cardsOnEachSide; i++) {
+    // Calculate wrapped index to create infinite effect
+    let cardIndex = (activeIndex + i + totalCards) % totalCards;
+
+    // Create card element
+    const card = document.createElement('div');
+    card.className = 'carousel-card';
+    if (i === 0) card.classList.add('active');
+
+    // Add selected class if this card is the one that was previously selected
+    if (hasSelection[type] && selectedPokemon[type] &&
+        selectedPokemon[type].id === cardsData[type][cardIndex].id) {
+      card.classList.add('selected');
+    }
+
+    const cardData = cardsData[type][cardIndex];
+
+    // Prepare card content - only show name for non-active cards
+    let cardContent = `
+      <img src="${cardData.image}" alt="${cardData.name}" data-id="${cardData.id}">
+    `;
+
+    // Add name for non-active cards, but select button for active card
+    if (i === 0) {
+      // Check if this active card is the previously selected one
+      const isSelectedCard = hasSelection[type] && selectedPokemon[type] &&
+                            selectedPokemon[type].id === cardData.id;
+
+      // For active card, add select button instead of name
+      if (isSelectedCard) {
+        cardContent += `<button class="select-button selected" onclick="return selectPokemon('${type}', ${activeIndex})">✓ Selected</button>`;
+      } else {
+        cardContent += `<button class="select-button" onclick="return selectPokemon('${type}', ${activeIndex})">Select ${cardData.name}</button>`;
+      }
+    } else {
+      // For non-active cards, show the name
+      cardContent += `<p style="font-family: 'PT Sans', sans-serif; font-weight: bold; font-size: 1.4rem; margin-top: 25px;">${cardData.name}</p>`;
+    }
+
+    card.innerHTML = cardContent;
+    carousel.appendChild(card);
+  }
+
+  // Center the carousel (position the active card in the middle)
+  requestAnimationFrame(() => {
+    carousel.style.transform = `translateX(-50%)`;
+  });
+
+  // Update the hidden input with the active card's ID
+  const activeCardId = cardsData[type][activeIndex].id;
+  document.getElementById(`selected_${type}_pokemon`).value = activeCardId;
+}
+
+/**
+ * Validate that Pokemon from both sides are selected
+ */
+function validateTradeSelection() {
+  const tradeButton = document.getElementById('trade-button');
+  if (hasSelection.sender && hasSelection.receiver) {
+    tradeButton.disabled = false;
+  } else {
+    tradeButton.disabled = true;
+  }
+}
+
+/**
+ * Update the trade confirmation modal with selected Pokemon
+ */
+function updateTradeConfirmation() {
+  if (!selectedPokemon.sender || !selectedPokemon.receiver) return;
+
+  // Update sender Pokemon
+  const senderImg = document.getElementById('sender-pokemon-img');
+  const senderName = document.getElementById('sender-pokemon-name');
+  senderImg.src = selectedPokemon.sender.image;
+  senderImg.alt = selectedPokemon.sender.name;
+  senderName.textContent = selectedPokemon.sender.name;
+
+  // Update receiver Pokemon
+  const receiverImg = document.getElementById('receiver-pokemon-img');
+  const receiverName = document.getElementById('receiver-pokemon-name');
+  receiverImg.src = selectedPokemon.receiver.image;
+  receiverImg.alt = selectedPokemon.receiver.name;
+  receiverName.textContent = selectedPokemon.receiver.name;
+}
+
+/**
+ * Show the trade confirmation modal
+ */
+function showTradeConfirmation() {
+  // Only show the confirmation modal - this doesn't submit the form yet
+  document.getElementById('trade-modal').style.display = 'block';
+}
+
+/**
+ * Hide the trade confirmation modal and reset selections
+ */
+function hideTradeConfirmation() {
+  // Hide the modal
+  document.getElementById('trade-modal').style.display = 'none';
+
+  // Reset the selections
+  unselectPokemon('sender');
+  unselectPokemon('receiver');
+}
+
+/**
+ * Submit the trade form and redirect to trading dashboard with outgoing tab active
+ */
+function submitTrade() {
+  // Get the form
+  const form = document.getElementById('trade-form');
+
+  // Keep the current URL - this is important!
+  // Don't change form.action
+
+  // Set method to POST
+  form.method = "POST";
+
+  // Make sure form is not using onsubmit="return false;"
+  form.removeAttribute('onsubmit');
+
+  // Submit the form with the selected Pokémon data
+  form.submit();
+}
+
+/**
+ * Move carousel to the right with animation
+ */
+function moveRight(type) {
+  // Prevent rapid clicking
+  if (isAnimating[type]) return;
+  isAnimating[type] = true;
+
+  // Update index
+  indexes[type] = (indexes[type] + 1) % cardsData[type].length;
+
+  // Apply animation then update view
+  const carousel = carouselElements[type].carousel;
+
+  // First shift current cards to the left to simulate movement
+  carousel.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+  carousel.style.transform = 'translateX(-65%)';
+
+  // After animation completes, rebuild the carousel
+  setTimeout(() => {
+    // Remove transition temporarily
+    carousel.style.transition = 'none';
+    renderCarousel(type);
+
+    // Reset animation flag after a short delay
+    setTimeout(() => {
+      isAnimating[type] = false;
+      // Restore transition property
+      carousel.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+    }, 50);
+  }, 400);
+}
+
+/**
+ * Move carousel to the left with animation
+ */
+function moveLeft(type) {
+  // Prevent rapid clicking
+  if (isAnimating[type]) return;
+  isAnimating[type] = true;
+
+  // Update index
+  indexes[type] = (indexes[type] - 1 + cardsData[type].length) % cardsData[type].length;
+
+  // Apply animation then update view
+  const carousel = carouselElements[type].carousel;
+
+  // First shift current cards to the right to simulate movement
+  carousel.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+  carousel.style.transform = 'translateX(-37%)';
+
+  // After animation completes, rebuild the carousel
+  setTimeout(() => {
+    // Remove transition temporarily
+    carousel.style.transition = 'none';
+    renderCarousel(type);
+
+    // Reset animation flag after a short delay
+    setTimeout(() => {
+      isAnimating[type] = false;
+      // Restore transition property
+      carousel.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+    }, 50);
+  }, 400);
+}
+
+// Initialize carousel on DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  // Get all Pokémon data from the DOM and cache it
+  const senderPokemon = [];
+  document.querySelectorAll('#sender-carousel .carousel-card').forEach(card => {
+    senderPokemon.push({
+      id: card.querySelector('img').getAttribute('data-id'),
+      name: card.querySelector('p').textContent,
+      image: card.querySelector('img').src
+    });
+  });
+  cardsData.sender = senderPokemon;
+
+  const receiverPokemon = [];
+  document.querySelectorAll('#receiver-carousel .carousel-card').forEach(card => {
+    receiverPokemon.push({
+      id: card.querySelector('img').getAttribute('data-id'),
+      name: card.querySelector('p').textContent,
+      image: card.querySelector('img').src
+    });
+  });
+  cardsData.receiver = receiverPokemon;
+
+  // Initialize carousels
+  initCarousel('sender');
+  initCarousel('receiver');
+
+  // Handle window resizing
+  window.addEventListener('resize', function() {
+    renderCarousel('sender');
+    renderCarousel('receiver');
+  });
+
+  // Disable trade button initially
+  document.getElementById('trade-button').disabled = true;
+});
+
+</script>
+
+<div class="container mt-4">
+  <h2 class="text-center"
+      style="font-family: 'PT Sans', sans-serif; font-size: 3rem; color: #2c3e50; font-weight: bold;">Trade with {{ receiver.username }}</h2>
+
+  {% if error %}
+    <div class="alert alert-danger text-center">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" id="trade-form" onsubmit="return false;">
+    {% csrf_token %}
+
+    <!-- Your Pokémon Carousel -->
+    <div class="mb-5">
+      <h4 class="text-center"
+          style="font-family: 'DM Sans', sans-serif; font-size: 1.5rem;
+           color: #2c3e50; font-weight: bold;
+            margin: 15px;">Your Pokémon</h4>
+
+      <div class="carousel-container">
+        <button class="carousel-btn left" type="button" onclick="moveLeft('sender')">&#10094;</button>
+
+        <div class="carousel bottom" id="sender-carousel">
+          {% for p in sender_pokemon %}
+            <div class="carousel-card">
+              <img src="{{ p.image }}" alt="{{ p.name }}" data-id="{{ p.id }}">
+              <p style="font-family: 'PT Sans', sans-serif;
+              font-weight: bold; font-size: 1.4rem;
+                margin-top: 0px;">{{ p.name }}</p>
+            </div>
+          {% endfor %}
+        </div>
+
+        <button class="carousel-btn right" type="button" onclick="moveRight('sender')">&#10095;</button>
+      </div>
+      <div class="selection-indicator text-center" id="sender-selection-indicator"></div>
+      <input type="hidden" id="selected_sender_pokemon" name="offered" required>
+    </div>
+
+    <!-- Their Pokémon Carousel -->
+    <div class="mb-5 bottom-carousel">
+      <h4 class="text-center"
+       style="font-family: 'DM Sans', sans-serif; font-size: 1.5rem;
+       color: #2c3e50; font-weight: bold;
+        margin: 15px;">{{ receiver.username }}'s Pokémon</h4>
+
+      <div class="carousel-container">
+        <button class="carousel-btn left" type="button" onclick="moveLeft('receiver')">&#10094;</button>
+
+        <div class="carousel" id="receiver-carousel">
+          {% for p in receiver_pokemon %}
+            <div class="carousel-card">
+              <img src="{{ p.image }}" alt="{{ p.name }}" data-id="{{ p.id }}">
+              <p style="font-family: 'PT Sans', sans-serif; font-weight: bold;
+                font-size: 1.4rem;
+                margin-top: 25px;">{{ p.name }}</p>
+            </div>
+          {% endfor %}
+        </div>
+
+        <button class="carousel-btn right" type="button" onclick="moveRight('receiver')">&#10095;</button>
+      </div>
+      <div class="selection-indicator text-center" id="receiver-selection-indicator"></div>
+      <input type="hidden" id="selected_receiver_pokemon" name="requested" required>
+    </div>
+
+    <div class="text-center">
+      <button type="button" id="trade-button" class="btn btn-success trade-btn" onclick="showTradeConfirmation()"
+      style="margin-top: -50px; font-family: 'DM Sans', sans-serif; padding: 12px;">Send Trade Request</button>
+    </div>
+  </form>
+
+  <!-- Trade Confirmation Modal -->
+  <div id="trade-modal" class="trade-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-family: 'Anton', sans-serif; color: #2c3e50;">Confirm Your Trade</h3>
+      </div>
+      <div class="modal-body">
+        <div class="modal-pokemon">
+          <h5 style="font-family: 'DM Sans', sans-serif;">You're offering:</h5>
+          <img id="sender-pokemon-img" src="" alt="Your Pokemon">
+          <p id="sender-pokemon-name" style="font-family: 'PT Sans', sans-serif; font-weight: bold; font-size: 1.2rem; margin-top: 10px;"></p>
+        </div>
+
+        <div class="trade-direction">
+          &#8596;
+        </div>
+
+        <div class="modal-pokemon">
+          <h5>In exchange for:</h5>
+          <img id="receiver-pokemon-img" src="" alt="Their Pokemon">
+          <p id="receiver-pokemon-name" style="font-family: 'PT Sans', sans-serif; font-weight: bold; font-size: 1.2rem; margin-top: 10px;"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary cancel" onclick="hideTradeConfirmation()" style="position: relative; z-index: 200;">Cancel</button>
+        <button type="button" class="btn btn-primary confirm" onclick="submitTrade()" style="position: relative; z-index: 200;">Confirm Trade</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

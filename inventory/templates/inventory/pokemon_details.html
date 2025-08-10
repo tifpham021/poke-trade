@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+{% extends 'base.html' %}
+
+
+{% block content %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=DM+Sans">
+<style>
+.description {
+    max-height: 480px;
+    overflow-y: auto;
+    padding-right: 15px;
+}
+
+/* Ensures image stays at 350px width */
+.pokecard-img {
+    width: 350px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    object-fit: contain; /* Ensures image fits inside the container without distortion */
+}
+
+/* Keep the text box from growing too wide */
+@media (min-width: 768px) {
+    .description {
+        margin-left: 40px;
+        max-width: 600px;
+    }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+    .description {
+        margin-left: 25px;
+        max-width: 550px; /* Adjust the max width for these screens */
+        max-height: 400px;
+    }
+
+    .pokecard-img {
+        width: 300px; /* Change image width to 300px for this range */
+    }
+
+    .col-md-4, .col-md-8 {
+        flex: 0 0 50%; /* Stacks the columns side by side with equal width */
+        max-width: 50%;
+    }
+
+}
+/* On smaller screens, reduce the width of the text box and stack columns */
+@media (max-width: 767.98px) {
+    .col-md-4, .col-md-8 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .description {
+        margin-top: 15px;
+        margin-left: 50px;
+        max-width: 100%; /* Makes the text box take up the full width on smaller screens */
+        max-width: 430px; /* Keeps the text box from growing too wide */
+    }
+}
+
+.container, .inventory-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.attack-text {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+</style>
+
+<div class="container mt-5">
+    <div class="row">
+       <div class="col-12 col-md-4 mb-3 text-center">
+           <!-- Image displayed at the top with custom size -->
+           <img class="pokecard-img" src="{{ card.images.large }}" alt="{{ card.name }}" height="auto">
+       </div>
+
+
+       <div class="col-md-8">
+           <div class="description">
+               <h4 class="text-center" style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #08095c; font-weight: bold;">
+                   DETAILS
+               </h4>
+           <ul>
+               <p><strong style="color:#4747af">Supertype:</strong> {{ card.supertype }}</p>
+               <p><strong style="color:#4747af">Types:</strong> {{ card.types|join:', ' }}</p>
+               <p><strong style="color:#4747af">HP:</strong> {{ card.hp }}</p>
+               <p><strong style="color:#4747af">Rarity:</strong> {{ card.rarity }}</p>
+            </ul>
+
+               {% if card.abilities %}
+                   <h4 style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #2c3e50; font-weight: bold;">
+                       Abilities</h4>
+                   <ul>
+                       {% for ability in card.abilities %}
+                           <li><strong style="color:#4747af">{{ ability.name }}:</strong> {{ ability.text }}</li>
+                       {% endfor %}
+                   </ul>
+               {% endif %}
+
+
+               {% if card.attacks %}
+                   <h4 class="text-center" style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #09096a; font-weight: bold;">
+                       ATTACKS</h4>
+                   <ul>
+                       {% for attack in card.attacks %}
+                        <div class="attack-text">
+                               <strong style="color:#4747af">{{ attack.name }}:</strong> {{ attack.text }}<br>
+                        </div>
+                           <div class="attack-text">
+                                <strong style="color:#4747af">Cost:</strong> {{ attack.cost|join:', ' }}<br>
+                            </div>
+                           <div class="attack-text">
+                                <strong style="color:#4747af">Damage:</strong> {{ attack.damage }}<br>
+                            </div>
+                           <div class="attack-text">
+                                <strong style="color:#4747af">Converted Energy Cost:</strong> {{ attack.convertedEnergyCost }}
+                            </div>
+                       {% endfor %}
+                   </ul>
+               {% endif %}
+
+
+               {% if card.weaknesses %}
+                   <h4 class="text-center" style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #09096a; font-weight: bold;">
+                       WEAKNESSES</h4>
+                   <ul>
+                       {% for weakness in card.weaknesses %}
+                           <strong style="color:#4747af">{{ weakness.type }}:</strong> {{ weakness.value }}
+                       {% endfor %}
+                   </ul>
+               {% endif %}
+
+
+               {% if card.resistances %}
+                   <h4 class="text-center" style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #09096a; font-weight: bold;">
+                       RESISTANCES</h4>
+                   <ul>
+                       {% for resistance in card.resistances %}
+                           <strong style="color:#4747af">{{ resistance.type }}:</strong> {{ resistance.value }}
+                       {% endfor %}
+                   </ul>
+               {% endif %}
+
+            <ul>
+               {% if card.evolvesFrom %}
+                   <p><strong style="color:#4747af">Evolves From:</strong> {{ card.evolvesFrom }}</p>
+               {% endif %}
+               {% if card.evolvesTo %}
+                   <p><strong style="color:#4747af">Evolves To:</strong> {{ card.evolvesTo|join:', ' }}</p>
+               {% endif %}
+
+
+               {% if card.flavorText %}
+                   <p><strong style="color:#4747af">Flavor Text:</strong> {{ card.flavorText }}</p>
+               {% endif %}
+            </ul>
+
+               <h4 class="text-center" style="font-family: 'PT Sans', sans-serif; font-size: 1.5rem; color: #09096a; font-weight: bold;">
+                   MARKET PRICE</h4>
+           <ul>
+               {% if card.tcgplayer %}
+                   <p><strong style="color:#4747af">Price:</strong> ${{ card.tcgplayer.prices.normal.market }}</p>
+                   <a href="{{ card.tcgplayer.url }}" target="_blank">View on TCGPlayer</a>
+               {% else %}
+                   <p>Price information not available.</p>
+               {% endif %}
+            </ul>
+
+               {% if card.regulationMark %}
+                   <p><strong style="color:#4747af">Regulation Mark:</strong> {{ card.regulationMark }}</p>
+               {% endif %}
+           </div>
+       </div>
+    </div>
+    </div>
+    <div class="inventory-btn">
+       <a href="{% url 'inventory.index' %}" class="btn"
+          style="margin:20px; background-color: #ddad39;
+          width: 350px; padding: 10px;
+          font-family: 'DM Sans', sans-serif;
+            color: #ffffff; font-size: 18px;">Back to Inventory</a>
+    </div>
+{% endblock %}
+</html>

@@ -1,0 +1,108 @@
+{% if outgoing_trades %}
+  {% for trade in outgoing_trades %}
+    <div class="card p-4 mb-4">
+      <div class="row">
+        <!-- Left side status box -->
+        <div class="col-md-2">
+          <div class="status-box {% if trade.status == 'pending' %}bg-warning{% elif trade.status == 'accepted' %}bg-success{% else %}bg-danger{% endif %} p-3 rounded text-white text-center h-100 d-flex flex-column justify-content-center">
+
+            <p class="mt-2 mb-0 font-weight-bold" style="text-transform: uppercase; font-family: 'Cal Sans' , sans-serif;
+                        font-size: 1.2rem;">{{ trade.status|title }}</p>
+          </div>
+        </div>
+        
+        <!-- Right side trade info -->
+        <div class="col-md-10">
+          <h5 class="text-center mb-3"
+          style="font-family: 'Cal Sans' , sans-serif;
+                        font-size: 1.4rem;">To: {{ trade.receiver.username }}</h5>
+          
+          <div class="row align-items-center">
+            <!-- Your offered Pokémon -->
+            <div class="col-md-5">
+              <h6 class="text-center font-weight-bold"
+              style="font-family: 'Fira Sans' , sans-serif;
+                        font-size: 1.2rem;">You offered:</h6>
+              <div class="text-center">
+                {% for poke in trade.offered_pokemon %}
+                  <div class="pokemon-card p-2 rounded">
+                    <img src="{{ poke.image }}" alt="{{ poke.name }}" class="img-fluid" style="max-height: 200px;">
+                    <p class="mt-2 mb-1 font-weight-bold"
+                    style="font-family: 'Roboto' , sans-serif;
+                    font-size: 1.2rem;">{{ poke.name }}</p>
+                  </div>
+                {% empty %}
+                  <p>No Pokémon offered</p>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <!-- Trade arrows -->
+            <div class="col-md-2 text-center">
+              <div class="trade-arrows">
+                <i class="fas fa-arrow-right text-primary stretched-arrow" style="font-size: 2.1rem;"></i>
+                <br>
+                <i class="fas fa-arrow-left text-danger stretched-arrow" style="font-size: 2.1rem; margin-top: 10px;"></i>
+              </div>
+            </div>
+            
+            <!-- Their requested Pokémon -->
+            <div class="col-md-5">
+              <h6 class="text-center font-weight-bold" style="font-family: 'Fira Sans' , sans-serif;
+                        font-size: 1.2rem;">You requested:</h6>
+              <div class="text-center">
+                {% for poke in trade.requested_pokemon %}
+                  <div class="pokemon-card p-2 rounded">
+                    <img src="{{ poke.image }}" alt="{{ poke.name }}" class="img-fluid" style="max-height: 200px;">
+                    <p class="mt-2 mb-1 font-weight-bold"
+                       style="font-family: 'Roboto' , sans-serif;
+                        font-size: 1.2rem;">{{ poke.name }}</p>
+                  </div>
+                {% empty %}
+                  <p>No Pokémon requested</p>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="text-center mt-3">You haven't sent any trade requests yet.</p>
+{% endif %}
+
+<!-- Font Awesome for the arrows -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Roboto&family=Fira+Sans&display=swap">
+
+
+<style>
+  .status-box {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+      padding: 0px;
+      margin: 0px;
+  }
+  
+  .pokemon-card {
+    transition: all 0.3s ease;
+    background-color: #bed9f6;
+  }
+
+  
+  .trade-arrows {
+    padding: 15px 0;
+    border-radius: 5px;
+  }
+
+  .card {
+      background-color: #d1e9fd;
+  }
+
+  .stretched-arrow {
+  display: inline-block;
+  transform: scaleX(1.5); /* Increase this value to make arrows longer */
+}
+
+</style>

@@ -1,0 +1,95 @@
+from django.shortcuts import render
+from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
+from .forms import CustomUserCreationForm, CustomErrorList
+from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from django.urls import reverse_lazy
+from django.contrib.auth.views import PasswordResetView
+from django.contrib.messages.views import SuccessMessageMixin
+from django.contrib import messages
+#from django.contrib.auth.models import User
+
+@login_required
+def logout(request):
+    auth_logout(request)
+    return redirect('home.index')
+def login(request):
+    template_data = {}
+    template_data['title'] = 'Login'
+    if request.method == 'GET':
+        return render(request, 'accounts/login.html',
+            {'template_data': template_data})
+    elif request.method == 'POST':
+        user = authenticate(
+            request,
+            username = request.POST['username'],
+            password = request.POST['password']
+        )
+        if user is None:
+            template_data['error'] = 'The username or password is incorrect.'
+            return render(request, 'accounts/login.html',
+                {'template_data': template_data})
+        else:
+            auth_login(request, user)
+            return redirect('home.index')
+@login_required
+def orders(request):
+    template_data = {}
+    template_data['title'] = 'Orders'
+    template_data['orders'] = request.user.order_set.all()
+    return render(request, 'accounts/orders.html',
+                  {'template_data': template_data})
+
+
+def signup(request):
+    template_data = {}
+    template_data['title'] = 'Sign Up'
+    if request.method == 'GET':
+        template_data['form'] = CustomUserCreationForm()
+        return render(request, 'accounts/signup.html',
+                      {'template_data': template_data})
+    elif request.method == 'POST':
+        form = CustomUserCreationForm(request.POST, error_class=CustomErrorList)
+
+        # Email validation
+        email = request.POST.get('email', '')
+        if '@' not in email:
+            template_data['form'] = form
+            template_data['email_error'] = 'Please enter a valid email address with @ symbol'
+            return render(request, 'accounts/signup.html',
+                          {'template_data': template_data})
+
+        # Password validation
+        password1 = request.POST.get('password1')
+        password2 = request.POST.get('password2')
+        if password1 != password2:
+            template_data['form'] = form
+            template_data['password_error'] = 'Passwords must match'
+            return render(request, 'accounts/signup.html',
+                          {'template_data': template_data})
+        if 'password2' in form.errors:
+            template_data['form'] = form
+            template_data['password_error'] = form.errors['password2'][0]
+            return render(request, 'accounts/signup.html', {'template_data': template_data})
+
+        if form.is_valid():
+            print("Form is valid")
+            form.save()
+            return redirect('accounts.login')
+        else:
+            print("Form is NOT valid")
+            print(form.errors)
+            template_data['form'] = form
+            return render(request, 'accounts/signup.html',
+                          {'template_data': template_data})
+
+class ResetPasswordView(SuccessMessageMixin, PasswordResetView):
+    template_name = 'accounts/password_reset.html'
+    email_template_name = 'accounts/password_reset_email.html'
+    subject_template_name = 'accounts/password_reset_subject.txt'
+    # success_message = "We've emailed you instructions for setting your password. " \
+    #                   "If an account exists with the email you entered, you should receive them shortly." \
+    #                   " If you don't receive an email within a few minutes, " \
+    #                   "please make sure you've entered the address you registered with, and check your spam folder."
+    success_url = reverse_lazy('home.index')

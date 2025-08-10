@@ -1,0 +1,67 @@
+body.signup-bg {
+    background: url('../img/pokemon_background_2.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+body, h1, h2, h3, h4, h5, h6, p, a, span, div, input, label, button {
+    font-family: 'Noto Sans', 'Roboto', sans-serif;
+}
+
+.signup-btn {
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    transition: transform 0.2s;
+}
+
+.signup-btn:hover {
+    transform: scale(1.05);
+    cursor: pointer;
+}
+
+.card {
+  text-align: center;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card img {
+  max-height: 200px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.card-body h5 {
+  font-size: 1.1em;
+  margin-bottom: 5px;
+}
+
+.card-body p {
+  font-size: 0.9em;
+}
+
+.ms-footer p {
+  color: #FFFFFFFF;
+  font-size: 13px;
+}
+
+.ms-footer a:hover {
+  color: #6ab43e;
+  text-decoration: none;
+}
+.ms-footer-bottom span{
+  font-size: 13px;
+  line-height: 38px;
+}
+.ms-footer-bottom a {
+  color: #6ab43e;
+  text-decoration: none;
+}
+.ms-footer-bottom a:hover {
+  color: #fff;
+}
+

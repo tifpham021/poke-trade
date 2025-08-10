@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% include 'trading/users.html' %}
+{% block title %}Trading | PokeTrade{% endblock %}
+
+{% block content %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Anton">
+<div class="container mt-5">
+  <h2 class="text-center mb-4" style="font-family: 'PT Sans', sans-serif; font-size: 3rem; color: #2c3e50; font-weight: bold; margin: 30px;">Trade Center</h2>
+
+  <ul class="nav nav-tabs" id="tradeTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="incoming-tab" data-bs-toggle="tab" data-bs-target="#incoming" type="button" role="tab">
+        Incoming
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="outgoing-tab" data-bs-toggle="tab" data-bs-target="#outgoing" type="button" role="tab">
+        Outgoing
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">
+        Browse Trainers
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content mt-4" id="tradeTabContent">
+
+    <div class="tab-pane fade show active" id="incoming" role="tabpanel">
+      {% include 'trading/incoming.html' %}
+    </div>
+
+    <div class="tab-pane fade" id="outgoing" role="tabpanel">
+      {% include 'trading/outgoing.html' %}
+    </div>
+
+
+    <div class="tab-pane fade" id="users" role="tabpanel">
+      {% include 'trading/users.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
